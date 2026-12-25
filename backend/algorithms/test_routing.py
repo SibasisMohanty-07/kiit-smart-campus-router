@@ -46,63 +46,63 @@ def check_scenario(title: str, start: str, goal: str, opts: RoutingOptions) -> N
 def main() -> None:
     graph = load_campus_graph()
 
-    # 1. Baseline fastest route (allows stairs/outdoor)
+    # 1. Baseline fastest route (allows non-accessible shortcut)
     check_scenario(
-        "1. Fastest: KP Hostel -> Central Library",
-        "hostel_kp",
-        "central_library",
+        "1. Fastest: QC3 -> KIIT Central Library",
+        "hostel_q",
+        "library",
         RoutingOptions(mode="time"),
     )
 
-    # 2. Accessibility filter (avoids stairs!)
+    # 2. Accessibility filter (avoids direct library-hostel_q shortcut)
     check_scenario(
-        "2. Accessible Only: KP Hostel -> Central Library",
-        "hostel_kp",
-        "central_library",
+        "2. Accessible Only: QC3 -> KIIT Central Library",
+        "hostel_q",
+        "library",
         RoutingOptions(mode="time", accessible_only=True),
     )
 
-    # 3. Covered/indoor preference flips route away from outdoor shortcut
+    # 3. Covered/indoor preference flips route away from direct outdoor c2->c3 edge
     check_scenario(
-        "3a. Standard (any path): QC Hostel -> Central Library",
-        "hostel_qc",
-        "central_library",
+        "3a. Standard (any path): Campus 2 -> Campus 3",
+        "c2",
+        "c3",
         RoutingOptions(mode="time", path_preference="any"),
     )
     check_scenario(
-        "3b. Prefer Covered/Indoor: QC Hostel -> Central Library",
-        "hostel_qc",
-        "central_library",
+        "3b. Prefer Covered/Indoor: Campus 2 -> Campus 3",
+        "c2",
+        "c3",
         RoutingOptions(mode="time", path_preference="prefer_covered_indoor"),
     )
 
-    # 4. Strict covered/indoor only from KP Hostel (no covered exit -> graceful None)
+    # 4. Strict covered/indoor only from KP 7AB (no covered exit -> graceful None)
     check_scenario(
-        "4. Strict Covered/Indoor Only: KP Hostel -> Central Library",
+        "4. Strict Covered/Indoor Only: KP 7AB -> KIIT Central Library",
         "hostel_kp",
-        "central_library",
+        "library",
         RoutingOptions(mode="time", path_preference="covered_or_indoor_only"),
     )
 
-    # 5. Temporary closure + dynamic congestion override
+    # 5. Temporary closure forces detour via Campus 6 & Campus 3
     check_scenario(
-        "5. Accessible + Food Court->Main Junction CLOSED",
-        "hostel_kp",
-        "central_library",
+        "5. Accessible + Food Court->Library CLOSED",
+        "hostel_q",
+        "library",
         RoutingOptions(
             mode="time",
             accessible_only=True,
-            closed_edges=frozenset({("food_court", "main_junction")}),
+            closed_edges=frozenset({("foodcourt", "library")}),
         ),
     )
 
     # 6. Multi-destination route optimization
-    print("\n=== 6. Multi-Stop: KP Hostel -> [Library, Food Court, Seminar Hall] -> Main Gate ===")
+    print("\n=== 6. Multi-Stop: KP 7AB -> [Library, Food Court 1, Campus 6] -> Main Gate ===")
     multi = optimize_multi_stop(
         graph,
         start="hostel_kp",
-        stops=["central_library", "food_court", "seminar_hall"],
-        end="main_gate",
+        stops=["library", "foodcourt", "c6"],
+        end="gate",
         options=RoutingOptions(mode="time"),
         algorithm="astar",
     )

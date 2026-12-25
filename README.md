@@ -5,4 +5,5 @@ A multi-factor campus navigation system for KIIT University combining custom gra
 ## Status
 - [x] Step 1: Project setup & structure
 - [x] Step 2: Campus graph data modeling & validation
-- [ ] Step 3: Custom Dijkstra, A*, and multi-destination routing
+- [x] Step 3: Custom Dijkstra, A*, dynamic weights, and multi-destination routing
+- [ ] Step 4: SQLite database + ML walking-time predictor
