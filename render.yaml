@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: kiit-smart-campus-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python -m backend.db.seed_db && python -m backend.ml.walking_time_model
+    startCommand: uvicorn backend.api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ADMIN_API_KEY
+        generateValue: true
+        
