@@ -7,3 +7,7 @@ numpy
 scikit-learn
 joblib
 httpx
+streamlit
+folium
+streamlit-folium
+requests
